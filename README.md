@@ -1,17 +1,34 @@
-# ⚡ Editor Video AI
+# Editor Video AI
 
-**Editor Video AI** là ứng dụng desktop giúp xử lý hình ảnh nhanh chóng và đơn giản, phù hợp cho người sáng tạo nội dung.
+**Editor Video AI** là ứng dụng desktop hỗ trợ xây dựng nội dung bằng AI, dựng video từ ảnh và giọng đọc, thêm phụ đề và gỡ watermark.
 
-## ✨ Tính năng hiện tại
+## Tính năng
 
-### Gỡ watermark ảnh bằng AI
+### Xây dựng nội dung bằng AI
 
-- Tự động gỡ watermark Google Flow, Gemini và Imagen.
-- Hỗ trợ xử lý một ảnh hoặc nhiều ảnh cùng lúc.
+- Tạo concept và gợi ý chủ đề bằng AI.
+- Thiết lập nhân vật bằng hình ảnh hoặc mô tả, hỗ trợ phân tích nhân vật bằng AI.
+- Tự động chia kịch bản thành các cảnh bằng AI.
+
+### Dựng video
+
+- Tạo video từ ảnh và giọng đọc với phong cách đồng nhất, như hoạt hình Người Que 2D.
+- Workspace dựng video gồm thư viện nguồn, xem trước ảnh và giọng đọc, thuộc tính cảnh, timeline và danh sách cảnh.
+- Hỗ trợ phụ đề.
+- Thiết lập hiệu ứng chuyển động riêng cho từng cảnh qua JSON.
+- Hỗ trợ xử lý kịch bản có nhiều cảnh.
+
+### Gỡ watermark ảnh
+
+- Gỡ watermark Google Flow, Gemini và Imagen.
+- Xử lý một ảnh hoặc nhiều ảnh cùng lúc.
 - Tự động nhận diện kích thước và vị trí watermark.
 - Xem trước ảnh trước và sau khi xử lý.
-- Giữ nguyên kích thước ảnh và hạn chế ảnh hưởng đến các vùng khác.
-- Tự động lưu ảnh kết quả dưới định dạng PNG.
-- Xử lý trực tiếp trên máy tính, không tải ảnh lên máy chủ.
+- Giữ nguyên kích thước ảnh và tự động lưu kết quả dưới định dạng PNG.
+- Xử lý ảnh trực tiếp trên máy tính, không tải ảnh lên máy chủ.
 
-Ứng dụng có giao diện tiếng Việt, dễ sử dụng và hỗ trợ **Windows, macOS, Linux**.
+### Tiện ích ứng dụng
+
+- Tải và cài đặt bản cập nhật thay cho phiên bản cũ mà không cần tự giải nén.
+- Giao diện tiếng Việt.
+- Hỗ trợ Windows, macOS và Linux.
