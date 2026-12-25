@@ -1,0 +1,130 @@
+# File này đặt ở repo PUBLIC Akai1Shuichi/Video-Editor-AI-releases, đường dẫn .github/workflows/build.yml
+# (bản trong docs/ của repo mã nguồn chỉ để lưu, không tự chạy).
+#
+# Cần một secret trong repo public: SOURCE_TOKEN = fine-grained token chỉ chọn repo Editor-AI-App,
+# quyền Contents: Read-only. Việc đăng release dùng GITHUB_TOKEN có sẵn.
+#
+# Chỉ chạy bằng tay: KHÔNG thêm trigger pull_request / pull_request_target, vì repo này ai cũng gửi PR được.
+name: Build & Release Editor Video App
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag đã có trên repo mã nguồn (ví dụ v3.5)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform_name: Windows
+          - os: macos-latest
+            platform_name: macOS
+          - os: macos-15-intel
+            platform_name: macOS-Intel
+          # Ghim 22.04 (glibc 2.35): PyInstaller gói thư viện hệ thống của máy build,
+          # build trên Ubuntu mới hơn sẽ lỗi GLIBC trên các máy Linux cũ hơn.
+          - os: ubuntu-22.04
+            platform_name: Linux
+
+    steps:
+      - name: Check tag format
+        shell: bash
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::Tag phải có dạng v3.5"
+            exit 1
+          fi
+
+      - name: Check out private source
+        uses: actions/checkout@v4
+        with:
+          repository: Akai1Shuichi/Editor-AI-App
+          ref: refs/tags/${{ inputs.tag }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: matrix.platform_name != 'macOS-Intel'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Install Monterey-compatible dependencies
+        if: matrix.platform_name == 'macOS-Intel'
+        run: |
+          python -m pip install --upgrade pip
+          wheels="$RUNNER_TEMP/editor-monterey-wheels"
+          python -m pip download --platform macosx_12_0_x86_64 --only-binary=:all: --dest "$wheels" -r requirements-macos-intel.txt pyinstaller
+          python -m pip install --no-index --find-links "$wheels" -r requirements-macos-intel.txt pyinstaller
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0 libxcb-cursor0 libegl1 libxkbcommon-x11-0 zip
+
+      - name: Build app with PyInstaller
+        run: pyinstaller --noconfirm --clean editor_video_app.spec
+
+      - name: Show built binary architecture
+        if: runner.os != 'Windows'
+        run: |
+          file dist/EditorVideoApp
+          uname -m
+
+      - name: Verify Monterey deployment target
+        if: matrix.platform_name == 'macOS-Intel'
+        run: python tools/check_macos_bundle.py dist/EditorVideoApp
+
+      - name: Package Windows ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Copy-Item -LiteralPath 'docs/tutorial/hướng dẫn cài đặt - windows.txt' -Destination dist -ErrorAction Stop
+          Compress-Archive -Path dist/* -DestinationPath "EditorVideoApp-${env:TAG}-${{ matrix.platform_name }}.zip"
+
+      - name: Package macOS ZIP
+        if: runner.os == 'macOS'
+        run: |
+          cp 'docs/tutorial/hướng dẫn cài đặt - macos.txt' dist/
+          cd dist && zip -r "../EditorVideoApp-$TAG-${{ matrix.platform_name }}.zip" .
+
+      - name: Package Linux ZIP
+        if: runner.os == 'Linux'
+        run: cd dist && zip -r "../EditorVideoApp-$TAG-${{ matrix.platform_name }}.zip" .
+
+      - name: Publish ZIP to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Editor Video AI ${{ inputs.tag }}
+          files: EditorVideoApp-${{ inputs.tag }}-${{ matrix.platform_name }}.zip
+          fail_on_unmatched_files: true
+          body: |
+            Bản phát hành Editor Video AI ${{ inputs.tag }}.
+
+            Chọn đúng gói cài đặt cho hệ điều hành của bạn ở phần Assets bên dưới.
