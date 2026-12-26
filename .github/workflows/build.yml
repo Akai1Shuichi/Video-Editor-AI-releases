@@ -171,6 +171,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           links=$(gh api "repos/Akai1Shuichi/Video-Editor-AI-releases/releases/tags/$TAG" \
-            --jq '.assets[] | .browser_download_url + "#" + (.digest | sub(":"; "="))')
+            --jq '.assets[].browser_download_url')
           echo "$links"
           { echo "Dán tất cả vào \`downloadLink\`:"; echo; echo '```'; echo "$links"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
